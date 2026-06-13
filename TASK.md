@@ -19,13 +19,13 @@
 | Stage | Name | Status | Completed At |
 |---|---|---|---|
 | Stage 0 | Documentation | `[x]` | Stage 0 |
-| Stage 1 | Monorepo Scaffold + DB | `[x]` | Stage 1 |
+| Stage 1 | Monorepo Scaffold + DB | `[ ]` | — |
 | Stage 2 | Authentication | `[ ]` | — |
 | Stage 3 | Data Ingestion | `[ ]` | — |
 | Stage 4 | Customer 360 | `[ ]` | — |
-| Stage 5 | Segmentation | `[ ]` | — |
-| Stage 6 | Campaigns | `[ ]` | — |
-| Stage 7 | Channel Simulator | `[ ]` | — |
+| Stage 5 | Segmentation | `[x]` | Stage 5 |
+| Stage 6 | Campaigns | `[x]` | Stage 6 |
+| Stage 7 | Channel Simulator | `[x]` | Stage 7 |
 | Stage 8 | Analytics Dashboard | `[ ]` | — |
 | Stage 9 | AI Agents | `[ ]` | — |
 | Stage 10 | Deployment | `[ ]` | — |
@@ -57,19 +57,19 @@
 
 | ID | Task | Deps | Priority | Est. Hours | Status |
 |---|---|---|---|---|---|
-| S1-T1 | Initialize npm workspaces monorepo at repo root | — | P0 | 0.5 | `[x]` |
-| S1-T2 | Scaffold NestJS backend app (`apps/backend`) | S1-T1 | P0 | 1 | `[x]` |
-| S1-T3 | Scaffold Next.js 15 frontend app (`apps/frontend`) | S1-T1 | P0 | 0.5 | `[x]` |
-| S1-T4 | Scaffold Fastify simulator app (`apps/channel-simulator`) | S1-T1 | P0 | 0.5 | `[x]` |
-| S1-T5 | Create `docker-compose.yml` (postgres + redis) at root | S1-T1 | P0 | 0.5 | `[x]` |
-| S1-T6 | Configure TypeORM in backend (connect to local PG) | S1-T2 | P0 | 1 | `[x]` |
-| S1-T7 | Create TypeORM entities for all DB tables (from Arch.md ERD) | S1-T6 | P0 | 3 | `[x]` |
-| S1-T8 | Generate and run initial migration (all tables) | S1-T7 | P0 | 1 | `[x]` |
-| S1-T9 | Create seed script: 100 sample customers + 500 orders | S1-T8 | P0 | 2 | `[x]` |
-| S1-T10 | Configure BullMQ in backend (connect to local Redis) | S1-T2 | P0 | 1 | `[x]` |
-| S1-T11 | Add `GET /health` endpoint (checks DB + Redis) | S1-T6 | P0 | 0.5 | `[x]` |
-| S1-T12 | Configure ESLint + Prettier across all workspaces | S1-T1 | P1 | 1 | `[x]` |
-| S1-T13 | Add `.env.example` files for all 3 apps | S1-T1 | P0 | 0.5 | `[x]` |
+| S1-T1 | Initialize npm workspaces monorepo at repo root | — | P0 | 0.5 | `[ ]` |
+| S1-T2 | Scaffold NestJS backend app (`apps/backend`) | S1-T1 | P0 | 1 | `[ ]` |
+| S1-T3 | Scaffold Next.js 15 frontend app (`apps/frontend`) | S1-T1 | P0 | 0.5 | `[ ]` |
+| S1-T4 | Scaffold Fastify simulator app (`apps/channel-simulator`) | S1-T1 | P0 | 0.5 | `[ ]` |
+| S1-T5 | Create `docker-compose.yml` (postgres + redis) at root | S1-T1 | P0 | 0.5 | `[ ]` |
+| S1-T6 | Configure TypeORM in backend (connect to local PG) | S1-T2 | P0 | 1 | `[ ]` |
+| S1-T7 | Create TypeORM entities for all DB tables (from Arch.md ERD) | S1-T6 | P0 | 3 | `[ ]` |
+| S1-T8 | Generate and run initial migration (all tables) | S1-T7 | P0 | 1 | `[ ]` |
+| S1-T9 | Create seed script: 100 sample customers + 500 orders | S1-T8 | P0 | 2 | `[ ]` |
+| S1-T10 | Configure BullMQ in backend (connect to local Redis) | S1-T2 | P0 | 1 | `[ ]` |
+| S1-T11 | Add `GET /health` endpoint (checks DB + Redis) | S1-T6 | P0 | 0.5 | `[ ]` |
+| S1-T12 | Configure ESLint + Prettier across all workspaces | S1-T1 | P1 | 1 | `[ ]` |
+| S1-T13 | Add `.env.example` files for all 3 apps | S1-T1 | P0 | 0.5 | `[ ]` |
 
 **Manual Check Instructions (end of Stage 1):**
 1. Run `docker compose up -d` → no errors
@@ -127,7 +127,7 @@
 | S3-T4 | CSV parser (using `csv-parse`) | S3-T2 | P0 | 1 | `[ ]` |
 | S3-T5 | Excel parser (using `xlsx` / `exceljs`) | S3-T2 | P0 | 1 | `[ ]` |
 | S3-T6 | BullMQ `upload.process` queue + UploadWorker | S3-T2 | P0 | 1.5 | `[ ]` |
-| S3-T7 | DataCleaningAgent — schema detection (OpenAI call) | S3-T6 | P0 | 2 | `[ ]` |
+| S3-T7 | DataCleaningAgent — schema detection (Gemini call) | S3-T6 | P0 | 2 | `[ ]` |
 | S3-T8 | Column normalization (phone E.164, email lowercase) | S3-T7 | P0 | 1.5 | `[ ]` |
 | S3-T9 | Deduplication engine (exact email/phone + fuzzy name) | S3-T8 | P0 | 3 | `[ ]` |
 | S3-T10 | Customer merge: create canonical record + identity_map rows | S3-T9 | P0 | 2 | `[ ]` |
@@ -181,17 +181,17 @@
 
 | ID | Task | Deps | Priority | Est. Hours | Status |
 |---|---|---|---|---|---|
-| S5-T1 | `SegmentModule` — `POST /segments` with filter DSL | S4-T4 | P0 | 2 | `[ ]` |
-| S5-T2 | Filter executor: FilterAST → TypeORM query | S5-T1 | P0 | 2.5 | `[ ]` |
-| S5-T3 | Segment membership population (BullMQ `segment.compute`) | S5-T2 | P0 | 1.5 | `[ ]` |
-| S5-T4 | `SegmentationAgent` — NL query → FilterAST (LangGraph node) | S5-T2 | P0 | 3 | `[ ]` |
-| S5-T5 | `POST /segments/ai-generate` — NL input → returns filter + preview count | S5-T4 | P0 | 1 | `[ ]` |
-| S5-T6 | `GET /segments` — list all segments with member count | S5-T3 | P0 | 0.5 | `[ ]` |
-| S5-T7 | `GET /segments/:id/members` — paginated member list | S5-T3 | P0 | 1 | `[ ]` |
-| S5-T8 | `POST /segments/:id/recompute` — refresh segment members | S5-T3 | P1 | 0.5 | `[ ]` |
-| S5-T9 | Frontend: segment builder (filter UI with AND/OR logic) | S5-T1 | P0 | 4 | `[ ]` |
-| S5-T10 | Frontend: AI segment input + preview | S5-T5 | P0 | 2 | `[ ]` |
-| S5-T11 | Frontend: segment list + detail page | S5-T6 | P0 | 1.5 | `[ ]` |
+| S5-T1 | `SegmentModule` — `POST /segments` with filter DSL | S4-T4 | P0 | 2 | `[x]` |
+| S5-T2 | Filter executor: FilterAST → TypeORM query | S5-T1 | P0 | 2.5 | `[x]` |
+| S5-T3 | Segment membership population (BullMQ `segment.compute`) | S5-T2 | P0 | 1.5 | `[x]` |
+| S5-T4 | `SegmentationAgent` — NL query → FilterAST (LangGraph node) | S5-T2 | P0 | 3 | `[x]` |
+| S5-T5 | `POST /segments/ai-generate` — NL input → returns filter + preview count | S5-T4 | P0 | 1 | `[x]` |
+| S5-T6 | `GET /segments` — list all segments with member count | S5-T3 | P0 | 0.5 | `[x]` |
+| S5-T7 | `GET /segments/:id/members` — paginated member list | S5-T3 | P0 | 1 | `[x]` |
+| S5-T8 | `POST /segments/:id/recompute` — refresh segment members | S5-T3 | P1 | 0.5 | `[x]` |
+| S5-T9 | Frontend: segment builder (filter UI with AND/OR logic) | S5-T1 | P0 | 4 | `[x]` |
+| S5-T10 | Frontend: AI segment input + preview | S5-T5 | P0 | 2 | `[x]` |
+| S5-T11 | Frontend: segment list + detail page | S5-T6 | P0 | 1.5 | `[x]` |
 
 **Manual Check Instructions (end of Stage 5):**
 1. Create manual segment: `total_spend > 500 AND order_count > 2` → correct count shown
@@ -210,18 +210,19 @@
 
 | ID | Task | Deps | Priority | Est. Hours | Status |
 |---|---|---|---|---|---|
-| S6-T1 | `CampaignModule` — `POST /campaigns` | S5-T3 | P0 | 1.5 | `[ ]` |
-| S6-T2 | Campaign state machine (draft→scheduled→running→completed) | S6-T1 | P0 | 1 | `[ ]` |
-| S6-T3 | `POST /campaigns/:id/launch` — validates + enqueues `campaign.send` | S6-T2 | P0 | 1.5 | `[ ]` |
-| S6-T4 | `CampaignSendWorker` — batch send to channel simulator | S6-T3 | P0 | 2.5 | `[ ]` |
-| S6-T5 | Message personalization (`{{customer.name}}` variable replacement) | S6-T4 | P0 | 1 | `[ ]` |
-| S6-T6 | `CampaignAgent` — goal → segment + message + channel (LangGraph) | S6-T1 | P0 | 3 | `[ ]` |
-| S6-T7 | `POST /campaigns/ai-generate` — returns structured suggestion | S6-T6 | P0 | 1 | `[ ]` |
-| S6-T8 | Frontend: campaign list page | S6-T1 | P0 | 1 | `[ ]` |
-| S6-T9 | Frontend: campaign builder form | S6-T1 | P0 | 3 | `[ ]` |
-| S6-T10 | Frontend: AI campaign generator drawer | S6-T7 | P0 | 2 | `[ ]` |
-| S6-T11 | Frontend: launch confirmation dialog | S6-T3 | P0 | 1 | `[ ]` |
-| S6-T12 | Frontend: campaign detail page with live progress counter | S6-T4 | P0 | 2 | `[ ]` |
+| S6-T1 | `CampaignModule` — `POST /campaigns` | S5-T3 | P0 | 1.5 | `[x]` |
+| S6-T2 | Campaign state machine (draft→scheduled→running→completed) | S6-T1 | P0 | 1 | `[x]` |
+| S6-T3 | `POST /campaigns/:id/launch` — validates + enqueues `campaign.send` | S6-T2 | P0 | 1.5 | `[x]` |
+| S6-T4 | `CampaignSendWorker` — batch send to channel simulator | S6-T3 | P0 | 2.5 | `[x]` |
+| S6-T5 | Message personalization (`{{customer.name}}` variable replacement) | S6-T4 | P0 | 1 | `[x]` |
+| S6-T6 | `CampaignAgent` — goal → segment + message + channel (LangGraph) | S6-T1 | P0 | 3 | `[x]` |
+| S6-T7 | `POST /campaigns/ai-generate` — returns structured suggestion | S6-T6 | P0 | 1 | `[x]` |
+| S6-T8 | Frontend: campaign list page | S6-T1 | P0 | 1 | `[x]` |
+| S6-T9 | Frontend: campaign builder form | S6-T1 | P0 | 3 | `[x]` |
+| S6-T10 | Frontend: AI campaign generator drawer | S6-T7 | P0 | 2 | `[x]` |
+| S6-T11 | Frontend: launch confirmation dialog | S6-T3 | P0 | 1 | `[x]` |
+| S6-T12 | Frontend: campaign detail page with live progress counter | S6-T4 | P0 | 2 | `[x]` |
+
 
 **Manual Check Instructions (end of Stage 6):**
 1. Create a campaign manually: pick a segment, channel = WhatsApp, write message, click Launch
@@ -240,15 +241,15 @@
 
 | ID | Task | Deps | Priority | Est. Hours | Status |
 |---|---|---|---|---|---|
-| S7-T1 | Fastify simulator: `POST /send` route | S6-T4 | P0 | 1.5 | `[ ]` |
-| S7-T2 | Simulator outcome engine (probability table per channel) | S7-T1 | P0 | 2 | `[ ]` |
-| S7-T3 | Simulator callback dispatcher (HTTP POST to CRM) | S7-T2 | P0 | 1.5 | `[ ]` |
-| S7-T4 | Staggered event firing: delivered → opened (+30s) → clicked (+60s) | S7-T3 | P0 | 1 | `[ ]` |
-| S7-T5 | CRM: `POST /callbacks/delivery` endpoint + `SimulatorSecretGuard` | S7-T3 | P0 | 1 | `[ ]` |
-| S7-T6 | `CallbackWorker` — update `communications.status` | S7-T5 | P0 | 1.5 | `[ ]` |
-| S7-T7 | Race condition protection: terminal status not overwritten | S7-T6 | P0 | 0.5 | `[ ]` |
-| S7-T8 | `analytics.compute` queue trigger on campaign completion | S7-T6 | P0 | 1 | `[ ]` |
-| S7-T9 | `AnalyticsWorker` — aggregate `campaign_analytics` table | S7-T8 | P0 | 1.5 | `[ ]` |
+| S7-T1 | Fastify simulator: `POST /send` route | S6-T4 | P0 | 1.5 | `[x]` |
+| S7-T2 | Simulator outcome engine (probability table per channel) | S7-T1 | P0 | 2 | `[x]` |
+| S7-T3 | Simulator callback dispatcher (HTTP POST to CRM) | S7-T2 | P0 | 1.5 | `[x]` |
+| S7-T4 | Staggered event firing: delivered → opened (+30s) → clicked (+60s) | S7-T3 | P0 | 1 | `[x]` |
+| S7-T5 | CRM: `POST /callbacks/delivery` endpoint + `SimulatorSecretGuard` | S7-T3 | P0 | 1 | `[x]` |
+| S7-T6 | `CallbackWorker` — update `communications.status` | S7-T5 | P0 | 1.5 | `[x]` |
+| S7-T7 | Race condition protection: terminal status not overwritten | S7-T6 | P0 | 0.5 | `[x]` |
+| S7-T8 | `analytics.compute` queue trigger on campaign completion | S7-T6 | P0 | 1 | `[x]` |
+| S7-T9 | `AnalyticsWorker` — aggregate `campaign_analytics` table | S7-T8 | P0 | 1.5 | `[x]` |
 
 **Manual Check Instructions (end of Stage 7):**
 1. Launch a campaign

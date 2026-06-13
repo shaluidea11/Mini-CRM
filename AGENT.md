@@ -30,7 +30,9 @@ Backend:    NestJS, Node.js, TypeORM
 Simulator:  Fastify (separate microservice)
 DB:         PostgreSQL (local: Docker | prod: Neon)
 Cache/Queue: Redis + BullMQ (local: Docker | prod: Upstash)
-AI:         OpenAI GPT-4o, LangGraph.js (@langchain/langgraph)
+AI:         Google Gemini 2.0 Flash (free tier), LangGraph.js (@langchain/langgraph)
+LangChain:  @langchain/google-genai — use ChatGoogleGenerativeAI, NOT ChatOpenAI
+LLM init:   new ChatGoogleGenerativeAI({ model: 'gemini-2.0-flash', apiKey: process.env.GEMINI_API_KEY })
 Auth:       JWT + HTTP-only cookie
 Storage:    UploadThing
 Monorepo:   npm workspaces
@@ -204,6 +206,21 @@ I will not proceed until I receive your confirmation.
 - CORS: only allow `FRONTEND_URL` and `localhost:3000`.
 - All secrets in `.env` files. `.env` is gitignored. `.env.example` has placeholders only.
 
+## FILTERAST RULES (from docs/Arch.md §5.5 — never violate these)
+
+- FilterAST condition key is `"op"` — NEVER `"operator"`. The executor checks `SAFE_OPERATORS[node.op]`.
+- Approved `op` values only: `gt`, `lt`, `gte`, `lte`, `eq`, `neq`.
+- Approved `field` values only: `totalSpend`, `orderCount`, `engagementScore`, `city`, `state`, `lastOrderAt`, `preferredChannel`.
+- Any field or op not in the whitelist → throw `BadRequestException` immediately.
+- `tags` is NOT a valid filter field — no `tags` column exists in the DB.
+- The Gemini prompt for `SegmentationAgent` MUST include the exact JSON schema and instruct the model to use `"op"` not `"operator"`.
+
+## NESTJS ROUTE ORDER RULE
+
+- In `segments.controller.ts`, `POST /segments/ai-generate` MUST be declared BEFORE `GET /segments/:id`.
+- NestJS resolves routes top-to-bottom. `/:id` will greedily match the string `"ai-generate"` if declared first.
+- Same rule applies to any future `POST /segments/[literal-string]` routes.
+
 ---
 
 ## AGENT COORDINATION RULES (LangGraph.js)
@@ -216,7 +233,7 @@ Agents and their triggers:
 - `TrendAgent` → triggered by BullMQ cron (daily)
 - `AnalyticsAgent` → triggered after campaign completes
 
-All agents share `CRMAgentState` (defined in `docs/Arch.md` section 5.2). Use `@langchain/langgraph`. Package: `@langchain/langgraph`, `@langchain/openai`.
+All agents share `CRMAgentState` (defined in `docs/Arch.md` section 5.2). Use `@langchain/langgraph`. Packages: `@langchain/langgraph`, `@langchain/google-genai`.
 
 ---
 

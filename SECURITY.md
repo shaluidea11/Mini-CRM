@@ -123,15 +123,28 @@ const customers = await this.dataSource.query(
 
 ```typescript
 // filter-executor.service.ts
-function applyFilter(qb: SelectQueryBuilder, node: FilterNode, index: number) {
-  if (node.type === 'condition') {
-    const paramKey = `param_${index}`;
-    const columnMap = { spend: 'c.totalSpend', city: 'c.city', ... };
-    const col = columnMap[node.field];   // validated against whitelist
-    const op = SAFE_OPERATORS[node.op];  // validated against whitelist
-    qb.andWhere(`${col} ${op} :${paramKey}`, { [paramKey]: node.value });
-  }
+const COLUMN_WHITELIST: Record<string, string> = {
+  totalSpend:       'c.total_spend',
+  orderCount:       'c.order_count',
+  engagementScore:  'c.engagement_score',
+  city:             'c.city',
+  state:            'c.state',
+  lastOrderAt:      'c.last_order_at',
+  preferredChannel: 'c.preferred_channel',
+};
+
+const SAFE_OPERATORS: Record<string, string> = {
+  gt: '>', lt: '<', gte: '>=', lte: '<=', eq: '=', neq: '!=',
+};
+
+function applyFilter(qb: SelectQueryBuilder, node: FilterCondition, index: number) {
+  const col = COLUMN_WHITELIST[node.field];
+  const op  = SAFE_OPERATORS[node.op];
+  if (!col || !op) throw new BadRequestException(`Unsupported filter field or operator: ${node.field} ${node.op}`);
+  const paramKey = `param_${index}`;
+  qb.andWhere(`${col} ${op} :${paramKey}`, { [paramKey]: node.value });
 }
+// NOTE: node.op is the key — NOT node.operator. The LLM prompt must enforce "op", not "operator".
 ```
 
 `SAFE_OPERATORS` is a hardcoded map: `{ gt: '>', lt: '<', eq: '=', gte: '>=', lte: '<=', neq: '!=' }` — no user input reaches the operator slot.

@@ -8,6 +8,10 @@ import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { AuditModule } from './audit/audit.module';
 import { UploadModule } from './upload/upload.module';
+import { CustomersModule } from './customers/customers.module';
+import { SegmentsModule } from './segments/segments.module';
+import { CampaignsModule } from './campaigns/campaigns.module';
+import { CallbacksModule } from './callbacks/callbacks.module';
 
 @Module({
   imports: [
@@ -56,6 +60,10 @@ import { UploadModule } from './upload/upload.module';
     AuditModule,
     AuthModule,
     UploadModule,
+    CustomersModule,
+    SegmentsModule,
+    CampaignsModule,
+    CallbacksModule,
   ],
   providers: [
     {

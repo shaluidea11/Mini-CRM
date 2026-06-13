@@ -80,9 +80,9 @@ JWT_SECRET=<64-char random secret — generate with: openssl rand -hex 32>
 JWT_EXPIRES_IN=7d
 COOKIE_SECRET=<another 64-char random secret>
 
-# OpenAI
-OPENAI_API_KEY=sk-xxxxxxxxxxxxxxxxxxxx
-OPENAI_MODEL=gpt-4o
+# Gemini (free tier — get key from https://aistudio.google.com)
+GEMINI_API_KEY=AIzaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+GEMINI_MODEL=gemini-2.0-flash
 
 # Channel Simulator (internal Railway URL)
 CHANNEL_SIMULATOR_URL=https://simulator.customer360.railway.app
@@ -261,6 +261,7 @@ VERCEL_PROJECT_ID
 RAILWAY_TOKEN
 NEXT_PUBLIC_API_URL
 NEXT_PUBLIC_POSTHOG_KEY
+GEMINI_API_KEY
 ```
 
 ---

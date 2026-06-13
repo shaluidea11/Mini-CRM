@@ -45,7 +45,7 @@ graph TB
     end
 
     subgraph AI
-        GPT[OpenAI GPT-4o]
+        GPT[Google Gemini 2.0 Flash]
     end
 
     UI -->|HTTPS REST + JWT cookie| API
@@ -56,7 +56,7 @@ graph TB
     API -->|HTTP POST /send| SIM
     SIM -->|async HTTP POST /callbacks/delivery| API
     API <-->|tool calls| AGENTS
-    AGENTS -->|LLM calls| GPT
+    AGENTS -->|LLM calls| GPT[Google Gemini 2.0 Flash]
     API -->|file upload| S3
 ```
 
@@ -378,14 +378,73 @@ graph TD
     AA --> END5([Done: Report Generated])
 ```
 
-### 5.4 Agent Implementation Pattern
+### 5.5 FilterAST Canonical Schema
+
+This is the **single source of truth** for the FilterAST structure used everywhere: agent output, DB storage (`segments.filter_definition`), and the `SegmentExecutor`.
+
+```typescript
+// The only valid FilterAST shape — agents MUST output this exactly
+interface FilterAST {
+  logic: 'AND' | 'OR';
+  conditions: FilterCondition[];
+}
+
+interface FilterCondition {
+  field: string;    // must be in COLUMN_WHITELIST
+  op: string;       // must be in SAFE_OPERATORS — key is "op", NOT "operator"
+  value: string | number;
+}
+```
+
+**Example (correct):**
+```json
+{
+  "logic": "AND",
+  "conditions": [
+    { "field": "totalSpend", "op": "gt", "value": 500 },
+    { "field": "city", "op": "eq", "value": "Mumbai" }
+  ]
+}
+```
+
+**Approved field whitelist (`COLUMN_WHITELIST`) — Stage 5:**
+
+| AST `field` | DB column | Type |
+|---|---|---|
+| `totalSpend` | `c.total_spend` | float |
+| `orderCount` | `c.order_count` | int |
+| `engagementScore` | `c.engagement_score` | float |
+| `city` | `c.city` | string |
+| `state` | `c.state` | string |
+| `lastOrderAt` | `c.last_order_at` | date (ISO string) |
+| `preferredChannel` | `c.preferred_channel` | string |
+
+> **`tags` is NOT in the whitelist.** The `customers` table has no `tags` column. Customer labels (champion/at-risk) are derived at display time from `engagement_score` thresholds. A `tags` column and filter support is deferred to a future migration.
+
+**Approved operator whitelist (`SAFE_OPERATORS`):**
+
+| AST `op` | SQL operator |
+|---|---|
+| `gt` | `>` |
+| `lt` | `<` |
+| `gte` | `>=` |
+| `lte` | `<=` |
+| `eq` | `=` |
+| `neq` | `!=` |
+
+Any `field` or `op` not in these whitelists → `BadRequestException` immediately. Never pass through to query builder.
+
+**Route declaration order (NestJS controller):**
+`POST /segments/ai-generate` MUST be declared **before** `GET /segments/:id` in the controller to prevent NestJS from matching the string `"ai-generate"` as an `:id` param.
+
+
 
 Each agent is a LangGraph.js node:
 
 ```typescript
 // Example: SegmentationAgent
 const segmentationNode = async (state: CRMAgentState) => {
-  const llm = new ChatOpenAI({ model: 'gpt-4o' });
+  const llm = new ChatGoogleGenerativeAI({ model: 'gemini-2.0-flash' });
   const tools = [buildFilterASTTool, executeSegmentTool];
   const agent = createReactAgent({ llm, tools });
   const result = await agent.invoke({
@@ -555,7 +614,8 @@ sequenceDiagram
 | ORM | TypeORM | Decorator-based, migrations, relations |
 | Queue | BullMQ | Built on Redis, reliable, retries, concurrency control |
 | AI Framework | LangGraph.js | Feature parity with Python, pure Node, no sidecar |
-| LLM | OpenAI GPT-4o | Best instruction-following for filter/message generation |
+| LLM | Google Gemini 2.0 Flash | Free tier (1,500 req/day), function calling supported, drop-in via @langchain/google-genai |
+| LangChain package | @langchain/google-genai | ChatGoogleGenerativeAI — same interface as ChatOpenAI |
 | Simulator | Fastify | Thin, fast, no DI overhead for a stub service |
 | Database | Neon PostgreSQL | Serverless PG, branching for dev/staging |
 | Cache | Upstash Redis | Serverless Redis, BullMQ compatible |

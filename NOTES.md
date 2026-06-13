@@ -154,5 +154,47 @@ _This section is appended at the end of each stage by the agent. Starts empty._
 | 0 | Use npm workspaces | Zero overhead, sufficient for 3 packages | Arch.md, deployment.md |
 | 0 | FilterAST pattern for AI segmentation | Security: prevent LLM SQL injection | Arch.md, security.md |
 | 0 | Neon over Supabase | Avoids auth/RLS coupling, pure PG | deployment.md |
-| 1 | Next.js 16 instead of 15 | create-next-app@latest produces v16; API-compatible, newer | task.md |
-| 1 | npx prefix for nest CLI scripts | npm workspaces doesn't hoist devDep bins to PATH | backend package.json |
+| 5-pre | Switch LLM from OpenAI GPT-4o → Gemini 2.0 Flash | No OpenAI API key available; Gemini free tier sufficient | Arch.md, deployment.md, security.md, readme.md, AGENT_PROMPT.md |
+| 5-pre | Standardise FilterAST key as `"op"` not `"operator"` | Prevent silent executor mismatch; security.md already used `node.op` | Arch.md §5.5, security.md §3 |
+| 5-pre | Remove `tags` from FilterAST field whitelist (Option A) | No `tags` column exists in `customers` table; deferred to future migration | Arch.md §5.5 |
+| 5-pre | `POST /segments/ai-generate` declared before `/:id` routes | NestJS greedy param matching would swallow the route string | Arch.md §5.5, agent instructions |
+| 6 | Direct Gemini SDK for Campaign Proposal Generation | Reused direct @google/generative-ai SDK pattern from Stage 5 for speed and dependency minimization | campaigns.service.ts, campaign-agent.service.ts |
+| 7 | Configurable Speed Up in Simulator & Status Preferences | Enabled SIMULATOR_DELAY_SCALE for manual testing and STATUS_PREFERENCE scoring logic for out-of-order callback protection | server.ts, callback.worker.ts |
+
+---
+
+### [Stage 5-pre] Decision: Switch LLM provider — OpenAI GPT-4o → Google Gemini 2.0 Flash
+
+- **What changed:** All LLM calls across every agent (`DataCleaningAgent`, `CustomerIntelligenceAgent`, `SegmentationAgent`, `CampaignAgent`, `TrendAgent`, `AnalyticsAgent`) now use `ChatGoogleGenerativeAI` from `@langchain/google-genai` instead of `ChatOpenAI` from `@langchain/openai`.
+- **Why:** User does not have an OpenAI API key. Gemini 2.0 Flash is available on the free tier (1,500 requests/day via Google AI Studio) and is fully supported by LangGraph.js through `@langchain/google-genai`. The interface is identical — `ChatGoogleGenerativeAI` implements the same `BaseChatModel` contract, so no agent logic changes, only the instantiation line.
+- **New env var:** `GEMINI_API_KEY` (obtained from https://aistudio.google.com — no credit card required). `OPENAI_API_KEY` removed.
+- **New npm package:** `@langchain/google-genai` replaces `@langchain/openai` in `apps/backend/package.json`.
+- **Model string:** `gemini-2.0-flash` (not `gemini-pro`, not `gemini-1.5-flash`).
+- **Free tier limit:** 1,500 requests/day, 15 RPM. Sufficient for development and demo. Not suitable for production at scale without billing enabled.
+- **Impact on other docs:** Arch.md §2, §5.4, §9 | deployment.md §3.2, §4.2 | readme.md tech stack + env table | AGENT_PROMPT.md tech stack section.
+- **No impact on:** security.md FilterAST logic, BullMQ queues, DB schema, frontend code, simulator.
+
+---
+
+### [Stage 5-pre] Decision: FilterAST canonical schema locked — `"op"` key, no `tags` field, NestJS route order
+
+- **What changed (op key):** The FilterAST condition key is `"op"`, not `"operator"`. The Stage 5 implementation plan proposed `"operator"` which would have silently broken the `SegmentExecutor` whitelist check (`SAFE_OPERATORS[node.op]` returns `undefined` if key is `"operator"`). The Gemini prompt for `SegmentationAgent` must explicitly instruct the model to use `"op"`.
+- **What changed (tags):** `tags` removed from FilterAST field whitelist. The `customers` table has no `tags` column. Customer labels (champion/at-risk/etc.) are derived at query time from `engagement_score` thresholds — they do not exist as a stored column. Adding a `tags` filter would require a new DB migration first. Deferred post-Stage 5.
+- **What changed (route order):** `POST /segments/ai-generate` must appear before `GET /segments/:id` in the NestJS controller. NestJS resolves routes in declaration order; `:id` would match the literal string `"ai-generate"` and return a 404 or UUID parse error.
+- **Impact on other docs:** Arch.md §5.5 (new canonical schema section added) | security.md §3 (column whitelist updated with real field names).
+
+---
+
+### [Stage 6] Decision: Direct Gemini SDK for Campaign Proposal Generation
+
+- **What changed:** Initialized GoogleGenerativeAI from `@google/generative-ai` in `CampaignAgentService` directly, mirroring the successful pattern established in `SegmentationAgentService`.
+- **Why:** Avoids importing heavyweight LangGraph/LangChain wrappers when simple direct generation of a structured campaign suggestion proposal fits perfectly in a single call. This keeps bundle sizes small, compilation quick, and agent logic easily auditable.
+- **Impact on other docs:** None.
+
+---
+
+### [Stage 7] Decision: Configurable Speed Up in Simulator & Status Preferences
+
+- **What changed:** Introduced `SIMULATOR_DELAY_SCALE` environment variable to scale simulator delay timeouts, and created a numeric `STATUS_PREFERENCE` preference scoring check inside `CallbackWorker` when updating communication status.
+- **Why:** Delays of 30-60 seconds specified in the PRD make manual QA checking extremely slow. Allowing speed up scale factor lets manual verification run instantly. Out-of-order delivery callback protection prevents late delivery messages from overwriting active click or conversion statuses in DB.
+- **Impact on other docs:** None.

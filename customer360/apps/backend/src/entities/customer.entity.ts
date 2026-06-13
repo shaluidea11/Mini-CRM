@@ -55,6 +55,9 @@ export class Customer {
   @Column({ name: 'raw_identities', type: 'jsonb', nullable: true })
   rawIdentities: Record<string, any>[];
 
+  @Column({ type: 'text', array: true, default: '{}' })
+  tags: string[];
+
   @CreateDateColumn({ name: 'created_at' })
   createdAt: Date;
 

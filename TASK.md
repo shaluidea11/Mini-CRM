@@ -26,7 +26,7 @@
 | Stage 5 | Segmentation | `[x]` | Stage 5 |
 | Stage 6 | Campaigns | `[x]` | Stage 6 |
 | Stage 7 | Channel Simulator | `[x]` | Stage 7 |
-| Stage 8 | Analytics Dashboard | `[ ]` | — |
+| Stage 8 | Analytics Dashboard | `[x]` | Stage 8 |
 | Stage 9 | AI Agents | `[ ]` | — |
 | Stage 10 | Deployment | `[ ]` | — |
 
@@ -269,15 +269,15 @@
 
 | ID | Task | Deps | Priority | Est. Hours | Status |
 |---|---|---|---|---|---|
-| S8-T1 | `AnalyticsModule` — `GET /analytics/:campaignId` | S7-T9 | P0 | 1 | `[ ]` |
-| S8-T2 | `GET /analytics/dashboard` — aggregate home metrics | S7-T9 | P0 | 1 | `[ ]` |
-| S8-T3 | `GET /analytics/:campaignId/timeseries` — events over time | S8-T1 | P1 | 1.5 | `[ ]` |
-| S8-T4 | `GET /analytics/channels` — cross-campaign channel comparison | S8-T1 | P1 | 1 | `[ ]` |
-| S8-T5 | Frontend: analytics dashboard home (4 KPI cards) | S8-T2 | P0 | 1.5 | `[ ]` |
-| S8-T6 | Frontend: campaign funnel chart (Recharts) | S8-T1 | P0 | 2 | `[ ]` |
-| S8-T7 | Frontend: time-series chart per campaign | S8-T3 | P1 | 2 | `[ ]` |
-| S8-T8 | Frontend: channel comparison bar chart | S8-T4 | P1 | 2 | `[ ]` |
-| S8-T9 | Live updates: polling or SSE for active campaign metrics | S8-T1 | P0 | 1.5 | `[ ]` |
+| S8-T1 | `AnalyticsModule` — `GET /analytics/:campaignId` | S7-T9 | P0 | 1 | `[x]` |
+| S8-T2 | `GET /analytics/dashboard` — aggregate home metrics | S7-T9 | P0 | 1 | `[x]` |
+| S8-T3 | `GET /analytics/:campaignId/timeseries` — events over time | S8-T1 | P1 | 1.5 | `[x]` |
+| S8-T4 | `GET /analytics/channels` — cross-campaign channel comparison | S8-T1 | P1 | 1 | `[x]` |
+| S8-T5 | Frontend: analytics dashboard home (4 KPI cards) | S8-T2 | P0 | 1.5 | `[x]` |
+| S8-T6 | Frontend: campaign funnel chart (Recharts) | S8-T1 | P0 | 2 | `[x]` |
+| S8-T7 | Frontend: time-series chart per campaign | S8-T3 | P1 | 2 | `[x]` |
+| S8-T8 | Frontend: channel comparison bar chart | S8-T4 | P1 | 2 | `[x]` |
+| S8-T9 | Live updates: polling or SSE for active campaign metrics | S8-T1 | P0 | 1.5 | `[x]` |
 
 **Manual Check Instructions (end of Stage 8):**
 1. Open Analytics dashboard → 4 KPI cards visible (customers, segments, campaigns, best campaign)

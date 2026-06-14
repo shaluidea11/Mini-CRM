@@ -12,6 +12,7 @@ import { CustomersModule } from './customers/customers.module';
 import { SegmentsModule } from './segments/segments.module';
 import { CampaignsModule } from './campaigns/campaigns.module';
 import { CallbacksModule } from './callbacks/callbacks.module';
+import { AnalyticsModule } from './analytics/analytics.module';
 
 @Module({
   imports: [
@@ -64,6 +65,7 @@ import { CallbacksModule } from './callbacks/callbacks.module';
     SegmentsModule,
     CampaignsModule,
     CallbacksModule,
+    AnalyticsModule,
   ],
   providers: [
     {

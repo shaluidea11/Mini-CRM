@@ -160,8 +160,19 @@ _This section is appended at the end of each stage by the agent. Starts empty._
 | 5-pre | `POST /segments/ai-generate` declared before `/:id` routes | NestJS greedy param matching would swallow the route string | Arch.md §5.5, agent instructions |
 | 6 | Direct Gemini SDK for Campaign Proposal Generation | Reused direct @google/generative-ai SDK pattern from Stage 5 for speed and dependency minimization | campaigns.service.ts, campaign-agent.service.ts |
 | 7 | Configurable Speed Up in Simulator & Status Preferences | Enabled SIMULATOR_DELAY_SCALE for manual testing and STATUS_PREFERENCE scoring logic for out-of-order callback protection | server.ts, callback.worker.ts |
+| 8 | Recharts and Controller Route Order for Analytics | Used Recharts on frontend for data visualization and ordered controller routes to prevent NestJS route collisions | analytics.controller.ts, page.tsx |
 
 ---
+
+### [Stage 8] Decision: Recharts and Controller Route Order for Analytics
+
+- **What changed:**
+  1. Frontend: Used Recharts library on frontend for rendering cumulative events time-series, channel comparison, and campaign funnel.
+  2. Backend: Structured NestJS routes in `analytics.controller.ts` so that literal paths `/analytics/dashboard` and `/analytics/channels` are registered BEFORE the parameter-based path `/analytics/:campaignId` (and `/analytics/:campaignId/timeseries`).
+- **Why:**
+  1. Recharts provides highly customizable, component-based charts that fit seamlessly into the dark glassmorphism styling of the CRM dashboard.
+  2. NestJS routing resolves top-to-bottom. If `:campaignId` was registered first, calls to `dashboard` and `channels` would be matched as campaign IDs, leading to 404 or validation exceptions.
+- **Impact on other docs:** None.
 
 ### [Stage 5-pre] Decision: Switch LLM provider — OpenAI GPT-4o → Google Gemini 2.0 Flash
 

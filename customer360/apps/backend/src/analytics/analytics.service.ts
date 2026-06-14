@@ -53,7 +53,8 @@ export class AnalyticsService {
     const campaignRows = await this.dataSource.query(
       `SELECT c.id, c.name, c.channel, c.status,
               ca.total_sent, ca.total_delivered, ca.total_failed, 
-              ca.total_opened, ca.total_read, ca.total_clicked, ca.total_converted
+              ca.total_opened, ca.total_read, ca.total_clicked, ca.total_converted,
+              ca.ai_summary
        FROM campaigns c
        LEFT JOIN campaign_analytics ca ON c.id = ca.campaign_id
        WHERE c.id = $1`,
@@ -92,6 +93,7 @@ export class AnalyticsService {
         openRate: totalDelivered > 0 ? (totalOpened / totalDelivered) * 100 : 0,
         clickRate: totalOpened > 0 ? (totalClicked / totalOpened) * 100 : 0,
         conversionRate: totalClicked > 0 ? (totalConverted / totalClicked) * 100 : 0,
+        aiSummary: row.ai_summary || null,
       },
     };
   }

@@ -9,3 +9,5 @@ export { Communication } from './communication.entity';
 export { CampaignAnalytics } from './campaign-analytics.entity';
 export { UploadJob } from './upload-job.entity';
 export { AuditLog } from './audit-log.entity';
+export { TrendInsight } from './trend-insight.entity';
+

@@ -1,3 +1,4 @@
+import './instrument';
 import { NestFactory } from '@nestjs/core';
 import { ValidationPipe } from '@nestjs/common';
 import * as cookieParser from 'cookie-parser';
@@ -14,7 +15,7 @@ async function bootstrap() {
     origin: [process.env.FRONTEND_URL || 'http://localhost:3000'],
     credentials: true,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'X-CSRF-Token'],
+    allowedHeaders: ['Content-Type', 'X-CSRF-Token', 'X-Simulator-Secret'],
   });
 
   // Auto-seed database if empty
@@ -32,7 +33,8 @@ async function bootstrap() {
     console.warn('⚠️ Auto-seed check skipped:', (e as Error).message);
   }
 
-  await app.listen(process.env.PORT || 3001);
-  console.log(`🚀 Backend running on http://localhost:${process.env.PORT || 3001}`);
+  const port = process.env.PORT || 3001;
+  await app.listen(port, '0.0.0.0');
+  console.log(`🚀 Backend running on http://0.0.0.0:${port}`);
 }
 bootstrap();

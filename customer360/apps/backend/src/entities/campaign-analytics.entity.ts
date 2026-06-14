@@ -39,6 +39,9 @@ export class CampaignAnalytics {
   @Column({ name: 'computed_at', type: 'timestamp', nullable: true })
   computedAt: Date;
 
+  @Column({ name: 'ai_summary', type: 'text', nullable: true })
+  aiSummary: string | null;
+
   @OneToOne(() => Campaign, (campaign) => campaign.analytics)
   @JoinColumn({ name: 'campaign_id' })
   campaign: Campaign;

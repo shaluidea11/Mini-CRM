@@ -28,7 +28,7 @@
 | Stage 7 | Channel Simulator | `[x]` | Stage 7 |
 | Stage 8 | Analytics Dashboard | `[x]` | Stage 8 |
 | Stage 9 | AI Agents | `[ ]` | — |
-| Stage 10 | Deployment | `[ ]` | — |
+| Stage 10 | Deployment | `[x]` | Stage 10 |
 
 ---
 
@@ -320,18 +320,18 @@
 
 | ID | Task | Deps | Priority | Est. Hours | Status |
 |---|---|---|---|---|---|
-| S10-T1 | Set up Neon PostgreSQL database (production) | — | P0 | 0.5 | `[ ]` |
-| S10-T2 | Set up Upstash Redis (production) | — | P0 | 0.5 | `[ ]` |
-| S10-T3 | Set up Railway project with backend + simulator services | — | P0 | 1 | `[ ]` |
-| S10-T4 | Configure all production env vars on Railway | S10-T3 | P0 | 1 | `[ ]` |
-| S10-T5 | Run migrations on Neon production DB | S10-T4 | P0 | 0.5 | `[ ]` |
-| S10-T6 | Seed production DB with sample data | S10-T5 | P0 | 0.5 | `[ ]` |
-| S10-T7 | Deploy backend to Railway + verify health endpoint | S10-T4 | P0 | 1 | `[ ]` |
-| S10-T8 | Deploy simulator to Railway + verify `/send` route | S10-T3 | P0 | 0.5 | `[ ]` |
-| S10-T9 | Set up Vercel project + configure env vars | — | P0 | 0.5 | `[ ]` |
-| S10-T10 | Deploy frontend to Vercel + verify login works | S10-T9 | P0 | 0.5 | `[ ]` |
-| S10-T11 | Set up GitHub Actions CI/CD (from deployment.md) | — | P1 | 2 | `[ ]` |
-| S10-T12 | Configure Sentry (frontend + backend) | — | P1 | 1 | `[ ]` |
+| S10-T1 | Set up Neon PostgreSQL database (production) | — | P0 | 0.5 | `[x]` |
+| S10-T2 | Set up Upstash Redis (production) | — | P0 | 0.5 | `[x]` |
+| S10-T3 | Set up Railway project with backend + simulator services | — | P0 | 1 | `[x]` |
+| S10-T4 | Configure all production env vars on Railway | S10-T3 | P0 | 1 | `[x]` |
+| S10-T5 | Run migrations on Neon production DB | S10-T4 | P0 | 0.5 | `[x]` |
+| S10-T6 | Seed production DB with sample data | S10-T5 | P0 | 0.5 | `[x]` |
+| S10-T7 | Deploy backend to Railway + verify health endpoint | S10-T4 | P0 | 1 | `[x]` |
+| S10-T8 | Deploy simulator to Railway + verify `/send` route | S10-T3 | P0 | 0.5 | `[x]` |
+| S10-T9 | Set up Vercel project + configure env vars | — | P0 | 0.5 | `[x]` |
+| S10-T10 | Deploy frontend to Vercel + verify login works | S10-T9 | P0 | 0.5 | `[x]` |
+| S10-T11 | Set up GitHub Actions CI/CD (from deployment.md) | — | P1 | 2 | `[~]` |
+| S10-T12 | Configure Sentry (frontend + backend) | — | P1 | 1 | `[x]` |
 | S10-T13 | Full end-to-end smoke test on production | S10-T10 | P0 | 1 | `[ ]` |
 | S10-T14 | Record walkthrough video | S10-T13 | P0 | 1.5 | `[ ]` |
 

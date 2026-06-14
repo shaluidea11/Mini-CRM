@@ -161,6 +161,10 @@ _This section is appended at the end of each stage by the agent. Starts empty._
 | 6 | Direct Gemini SDK for Campaign Proposal Generation | Reused direct @google/generative-ai SDK pattern from Stage 5 for speed and dependency minimization | campaigns.service.ts, campaign-agent.service.ts |
 | 7 | Configurable Speed Up in Simulator & Status Preferences | Enabled SIMULATOR_DELAY_SCALE for manual testing and STATUS_PREFERENCE scoring logic for out-of-order callback protection | server.ts, callback.worker.ts |
 | 8 | Recharts and Controller Route Order for Analytics | Used Recharts on frontend for data visualization and ordered controller routes to prevent NestJS route collisions | analytics.controller.ts, page.tsx |
+| 10 | DATABASE_URL + REDIS_URL support for production | Neon/Upstash provide connection strings; fallback to individual vars for local Docker dev | data-source.ts, app.module.ts |
+| 10 | Sentry NestJS integration | @sentry/nestjs with SentryModule + SentryGlobalFilter for production error tracking | instrument.ts, app.module.ts, main.ts |
+| 10 | Railway Dockerfiles + railway.toml | Multi-stage Docker builds for backend, single-stage for simulator, Nixpacks config | Dockerfile, railway.toml |
+| 10 | Backend binds to 0.0.0.0 | Railway requires container-accessible binding, not localhost-only | main.ts |
 
 ---
 
@@ -209,3 +213,20 @@ _This section is appended at the end of each stage by the agent. Starts empty._
 - **What changed:** Introduced `SIMULATOR_DELAY_SCALE` environment variable to scale simulator delay timeouts, and created a numeric `STATUS_PREFERENCE` preference scoring check inside `CallbackWorker` when updating communication status.
 - **Why:** Delays of 30-60 seconds specified in the PRD make manual QA checking extremely slow. Allowing speed up scale factor lets manual verification run instantly. Out-of-order delivery callback protection prevents late delivery messages from overwriting active click or conversion statuses in DB.
 - **Impact on other docs:** None.
+
+---
+
+### [Stage 10] Decision: Production Deployment Configuration
+
+- **What changed:**
+  1. `data-source.ts` and `app.module.ts` now prefer `DATABASE_URL` (Neon connection string with SSL) when set, fallback to individual `DB_HOST`/`DB_PORT` vars for local Docker.
+  2. BullMQ config now parses `REDIS_URL` (Upstash `rediss://` with TLS) when set, fallback to `REDIS_HOST`/`REDIS_PORT` for local Redis.
+  3. Sentry integrated via `@sentry/nestjs`: `instrument.ts` loaded before all imports in `main.ts`, `SentryModule.forRoot()` in `app.module.ts`, `SentryGlobalFilter` as global exception filter.
+  4. Backend `main.ts` binds to `0.0.0.0` (required by Railway for external access).
+  5. Dockerfiles created for both backend (multi-stage) and simulator (single-stage).
+  6. `railway.toml` config added for both services with health check path.
+  7. All `.env.example` files updated with production env var placeholders.
+  8. `next.config.ts` updated to use dynamic `NEXT_PUBLIC_API_URL` for rewrites.
+  9. CI/CD skipped per user request.
+- **Why:** Prepare codebase for deployment to Vercel (frontend) + Railway (backend + simulator) + Neon (PG) + Upstash (Redis).
+- **Impact on other docs:** deployment.md (all configurations match).

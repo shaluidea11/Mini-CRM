@@ -50,7 +50,7 @@ async function fireCallback(payload: {
   communicationId: string;
   status: string;
 }) {
-  const url = process.env.CALLBACK_URL || 'http://localhost:3001/api/callbacks/delivery';
+  const url = process.env.CRM_CALLBACK_URL || process.env.CALLBACK_URL || 'http://localhost:3001/api/callbacks/delivery';
   const secret = process.env.SIMULATOR_SECRET || process.env.CHANNEL_SIMULATOR_SECRET || 'dev-secret';
 
   try {
@@ -71,7 +71,7 @@ async function fireCallback(payload: {
     if (!res.ok) {
       console.error(`Callback failed for ${payload.communicationId} with status ${res.status}`);
     }
-  } catch (err) {
+  } catch (err: any) {
     console.error(`Callback network error for ${payload.communicationId}: ${err.message}`);
   }
 }
